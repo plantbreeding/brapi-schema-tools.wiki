@@ -27,6 +27,16 @@ Validate the JSON Schema and provides a list of errors if they are present and t
 
 In this example the JSON Schema is in the Specification\BrAPI-Schema, the outputted language is Open API, which will be output to the out\generated-files\brapi_openapi.json file. Open API generation requires some adding information in the Specification\OpenAPI-Components directory to generate the specification.
 
+Possible output 'languages' are
+
+* OPEN_API
+* GRAPHQL
+* OWL
+* MARKDOWN
+* XLSX
+
+For some of the outputs you can provide [options](GenerateOptions) and/or [metadata](GenerateMetadata). 
+
 For more options use the following command to the help 
 
     brapi generate -h 
