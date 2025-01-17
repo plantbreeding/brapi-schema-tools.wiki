@@ -37,7 +37,7 @@ Possible output 'languages' are
 
 For some of the outputs you can provide [options](GenerateOptions) and/or [metadata](GenerateMetadata). 
 
-For more options use the following command to the help 
+To list all the arguments for generate use the following command to see the the help page
 
     brapi generate -h 
 
