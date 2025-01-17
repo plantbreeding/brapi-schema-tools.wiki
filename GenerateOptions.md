@@ -7,16 +7,15 @@ The generation of files from JSON schema can be customised using an options yaml
 | separateByModule | Create a separate file per BrAPI module | boolean | false |
 | generateNewRequest | Creates a separate schema creating objects from reading objects | boolean | true |
 | generateNewRequestFor | Allows to override the generation of separate 'New Request' schemas for a specific entity | key-value pair (map) | none |
-| 
+| newRequestNameFormat | | | "%sNewRequest" |
+| singleResponseNameFo0rmat | | |  "%sSingleResponse" |
+| listResponseNameFormat | | |  "%sListResponse" |
+| searchRequestNameFormat | | |  "%sSearchRequest" |
+| pluralFor | | | |
+| pathItemNameFor | | | | 
 
-newRequestNameFormat: "%sNewRequest"
-singleResponseNameFormat: "%sSingleResponse"
-listResponseNameFormat: "%sListResponse"
-searchRequestNameFormat: "%sSearchRequest"
-pluralFor:
-    AlleleMatrix: AlleleMatrix
-pathItemNameFor:
-    PedigreeNode: pedigrees
+### Single Get Endpoint Options
+
 singleGet:
     generate: true
     summaryFormat: Get the details of a specific %s
@@ -28,6 +27,10 @@ singleGet:
         Event: false
         MarkerPosition: false
         PlannedCross: false
+
+
+### List Get Endpoint Options
+
 listGet:
     generate: true
     summaryFormat: Get a filtered list of %s
@@ -39,6 +42,10 @@ listGet:
         BreedingMethod: false
     inputFor:
         BreedingMethod: false
+
+
+### Search Endpoint Options
+
 search:
     generate: true
     summaryFormat: Submit a search request for `%s`
@@ -65,6 +72,9 @@ search:
         Ontology: false
         Scale: false
         Trait: false
+
+### Post Endpoint Options
+
 post:
     generate: true
     summaryFormat: Create new %s
@@ -80,6 +90,9 @@ post:
         Reference: false
         Variant: false
         VariantSet: false
+
+### Put Endpoint Options
+
 put:
     generate: true
     summaryFormat: Update the details for an existing %s
@@ -95,6 +108,9 @@ put:
         MarkerPosition: false
         Reference: false
         Variant: false
+
+### Delete Endpoint Options
+
 delete:
     generate: false
     summaryFormat: Delete an existing %s
@@ -109,6 +125,9 @@ delete:
         Reference: false
         Variant: false
         VariantSet: false
+
+### Properties Options
+
 properties:
     id:
         nameFormat: "%sDbId"
