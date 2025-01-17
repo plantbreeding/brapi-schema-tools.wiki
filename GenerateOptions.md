@@ -3,10 +3,10 @@ The generation of files from JSON schema can be customised using an options yaml
 ## Open API
 
 | Option | Description | Default | 
-| -------- | ------- |
+| -------- | ------- | ------- |
 | separateByModule | Create a separate file per BrAPI module | false |
 | generateNewRequest | Creates a separate schema creating objects from reading objects | true |
-| generateNewRequestFor | Allows to override the generation of separate 'New Request' schemas for a specific entity  |
+| generateNewRequestFor | Allows to override the generation of separate 'New Request' schemas for a specific entity  | none |
 
 
 separateByModule: false
