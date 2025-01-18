@@ -2,17 +2,19 @@ The generation of files from JSON schema can be customised using an options yaml
 
 ## Open API
 
+See [default options](https://github.com/plantbreeding/brapi-schema-tools/blob/main/java/core/src/main/resources/openapi-options.yaml)
+
 | Option | Description | Data Type | Default | 
 | -------- | ------- | ------- |  ------- |
 | separateByModule | Create a separate file per BrAPI module | boolean | false |
 | generateNewRequest | Creates a separate schema creating objects from reading objects | boolean | true |
-| generateNewRequestFor | Allows to override the generation of separate 'New Request' schemas for a specific entity | key-value pair (map) | see Repo |
+| generateNewRequestFor | Allows to override the generation of separate 'New Request' schemas for a specific entity | key-value pair (map) | see [openapi-options.yaml](https://github.com/plantbreeding/brapi-schema-tools/blob/main/java/core/src/main/resources/openapi-options.yaml)|
 | newRequestNameFormat | | String format | "%sNewRequest" |
 | singleResponseNameFormat | The format used to create the single response name for an entity. The %s is replaced by the entity name | String format |  "%sSingleResponse" |
 | listResponseNameFormat | The format used to create the list response name for an entity. The %s is replaced by the entity name  | String format |  "%sListResponse" |
 | searchRequestNameFormat | The format used to create a search request schema name for an entity. The %s is replaced by the entity name | String format |  "%sSearchRequest" |
-| pluralFor | The plural of an entity name is generated using English language conventions. You can override these for a specific entity | key-value pair (map) | see Repo |
-| pathItemNameFor |The plural used for an entity entity is generated using English language conventions. You can override these for a specific entity  | key-value pair (map) | see Repo |
+| pluralFor | The plural of an entity name is generated using English language conventions. You can override these for a specific entity | key-value pair (map) | see [openapi-options.yaml](https://github.com/plantbreeding/brapi-schema-tools/blob/main/java/core/src/main/resources/openapi-options.yaml) |
+| pathItemNameFor |The plural used for an entity entity is generated using English language conventions. You can override these for a specific entity  | key-value pair (map) | see [openapi-options.yaml](https://github.com/plantbreeding/brapi-schema-tools/blob/main/java/core/src/main/resources/openapi-options.yaml) |
 
 ### Single Get Endpoint Options
 
