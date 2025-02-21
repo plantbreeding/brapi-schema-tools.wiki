@@ -10,7 +10,7 @@
 
 ## Commands
 
-There are two main commands, one to validate the JSON schema and the other to generate files from the schema
+There are three main commands, one to validate the JSON schema, one to generate files from the schema and another to analyse a BrAPI server based on the JSON schema. 
 
 ### Validate
 
@@ -18,6 +18,9 @@ Validates the JSON Schema and provides a list of errors if they are present. For
 
     brapi validate Specification\BrAPI-Schema 
 
+To list all the arguments for **validate** command use the following command to see the the help page
+
+    brapi validate -h 
 
 ### Generate
 
@@ -37,7 +40,16 @@ Possible output 'languages' are
 
 For some of the outputs you can provide [options](GenerateOptions) and/or [metadata](GenerateMetadata). 
 
-To list all the arguments for generate use the following command to see the the help page
+To list all the arguments for **generate** command use the following command to see the the help page
 
     brapi generate -h 
+
+### Analyse
+
+Analyses a BrAPI server based on the JSON schema. 
+
+To list all the arguments for **analyse** command use the following command to see the the help page
+
+    brapi analyse -h 
+
 
