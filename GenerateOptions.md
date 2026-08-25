@@ -22,12 +22,13 @@ Two conventions are used throughout:
 
 ## OpenAPI
 
-The OpenAPI options are the richest of all generators. The top-level structure is:
+Generated specifications always declare OpenAPI **3.1** (independent of the BrAPI `info.version` string). The OpenAPI options are the richest of all generators. The top-level structure is:
 
 ```yaml
 generate: true
 descriptionFormat: TODO Description for %s
 supplementalSpecification: ''
+supplementalSpecifications: []          # multi-file merge (optional)
 supplementalSpecificationFor: { ... }
 separateByModule: true
 
@@ -41,6 +42,7 @@ searchRequestNameFormat:        "%sSearchRequest"
 tableNameFormat:                "%sTable"
 tableResponseNameFormat:        "%sTableResponse"
 searchTableResponseNameFormat:  "%sTableResponse"
+searchTableRequestNameFormat:   "%sSearchRequest"
 
 pluralFor:           { AlleleMatrix: AlleleMatrix }
 pathItemNameFor:     { ... }       # type -> path
@@ -74,6 +76,7 @@ mediaTypeForProperty: { ... }
 | `generate` | bool | Master switch. `false` disables OpenAPI generation entirely. |
 | `descriptionFormat` | format string | Fallback description used when a schema description is missing. |
 | `supplementalSpecification` | path | Optional OpenAPI YAML file whose content is merged into the generated specification. |
+| `supplementalSpecifications` | list<path> | Optional list of supplemental OpenAPI files merged into a single-file generation run (in addition to `supplementalSpecification`). |
 | `supplementalSpecificationFor` | map<module,path> | Per-module supplemental files (used when `separateByModule` is `true`). |
 | `separateByModule` | bool | When `true` and `-y` is passed, emit one specification per BrAPI module. |
 | `generateNewRequest` | bool | Generate a `*NewRequest` schema for POST bodies derived from each primary model. |
@@ -85,6 +88,7 @@ mediaTypeForProperty: { ... }
 | `tableNameFormat` | format | Name of the row type used in `/table` responses. |
 | `tableResponseNameFormat` | format | Name of the table response wrapper. |
 | `searchTableResponseNameFormat` | format | Name of the search-table response wrapper. |
+| `searchTableRequestNameFormat` | format | Name of the search-table request schema (default `%sSearchRequest`). |
 | `pluralFor` | map<type,string> | Plural override for types whose plural cannot be inferred. |
 | `pathItemNameFor` | map<type,string> | Path item path override (e.g. `GenomeMap` → `/maps`). |
 | `pathItemNameForProperty` | map<type,map<property,string>> | Path overrides for sub-property endpoints (e.g. `/attributes/categories`). |
@@ -101,6 +105,8 @@ Each of these blocks supports a common base — `generate` (bool), `generateFor`
 | Field | Type | Description |
 | --- | --- | --- |
 | (base) | | Generate, generateFor, summaryFormat, descriptionFormat, addNotFoundResponse |
+| `propertyFromRequestFor` | map<type,map<property,bool>> | Opt-in query parameters taken from the type's `*Request` schema for the GET-by-id operation. Default is off for every property. |
+| `embeddedResponsePropertiesFor` | map<type,map<property,bool>> | **Response-only** properties to embed on the GET-by-id response schema without changing the shared primary-model component or any request body. Use this when the single-entity response should include a nested object that must not appear on POST/PUT request schemas. |
 
 #### `get` — `GET /{entity}` (filtered list)
 
@@ -111,11 +117,15 @@ Each of these blocks supports a common base — `generate` (bool), `generateFor`
 | `pagedDefault` | bool | Whether the list is paged by default. |
 | `paged` | map<type,bool> | Per-type paging override. |
 | `pagedTokenDefault` | bool | Whether to use token-based paging by default. |
-| `pagedToken` | map<type,bool> | Per-type token-paging override. |
+| `pagedToken` | map<type,bool> | Per-type token-paging override for the **top-level** list endpoint. When true, the list response wrapper references `metadataTokenPagination` instead of ordinary `metadata`. |
+| `subPathPagedToken` | map<type,bool> | Per-type token-paging override for **nested collection** paths (e.g. `GET /callsets/{callSetDbId}/calls`). When unset, falls back to `pagedToken` / `pagedTokenDefault` via `hasSubPathPageTokenFor`. Lets you keep `pageToken` on nested paths while disabling it on the top-level list (or the reverse). |
+| `useSubQueryPropertiesFor` | map<type,bool> | When true for a type, nested sub-resource list endpoints also expand the related type's query/filter properties (in addition to paging headers). |
 | `inputFor` | map<type,bool> | Whether to expose request fields as URL query parameters. |
 | `propertiesFromRequest` | bool | Convert fields on the corresponding `*Request` schema into query parameters. |
 | `propertyFromRequestFor` | map<type,map<property,bool>> | Per-property override for `propertiesFromRequest`. |
 | `addNotFoundResponseForSingleFor` | map<type,bool> | Add a 404 response for the singular sub-form (e.g. `GET /pedigree`). |
+
+List GET query-parameter schemas are always emitted **without** `nullable` / `type: null`. Optional filters are optional by omission, matching hand-authored BrAPI OpenAPI style.
 
 #### `search` — `POST /search/{entity}` + `GET /search/{entity}/{id}`
 
@@ -138,7 +148,14 @@ Each of these blocks supports a common base — `generate` (bool), `generateFor`
 
 #### `searchTable` — `POST /search/{entity}/table`
 
-`pathFormat`, `summaryFormat`, `descriptionFormat` only; this endpoint publishes a CSV and returns a URI.
+| Field | Type | Description |
+| --- | --- | --- |
+| `pathFormat` | format | URL template (default builds on the entity path + `/table`). |
+| `summaryFormat` / `descriptionFormat` | format | Operation text. |
+| `propertiesFromRequest` / `propertyFromRequestFor` | | Which fields from the entity `*Request` schema appear in the search-table request body (same semantics as `search`). |
+| (top-level) `searchTableRequestNameFormat` / `searchTableResponseNameFormat` | format | Schema names for the request body and response wrapper. |
+
+When generated, the request body is built from the entity's Request class (filtered by `propertyFromRequestFor`). The response uses the configured table response name format.
 
 #### `actions` — `POST /{entity}/{action}`
 
@@ -161,6 +178,7 @@ Generates additional `POST` endpoints for properties flagged in [`brapi-metadata
 | --- | --- | --- |
 | `multiple` | bool | Accept an array of objects in the request body. |
 | `multipleFor` | map<type,bool> | Per-type override. |
+| `propertyFromSchemaFor` | map<type,map<property,bool>> | Include/exclude properties on the generated `*NewRequest` (create) schema. Keys may use **dot-notation** for nested properties (e.g. `audit.personName`). Default is include-all; set a property to `false` to omit it (and its `required` entry) from the request body only. |
 | `addNotFoundResponseForSingleFor` | map<type,bool> | Add a 404 to the singular form. |
 
 #### `put` — `PUT /{entity}/{id}` (and bulk `PUT /{entity}`)
@@ -171,8 +189,10 @@ Generates additional `POST` endpoints for properties flagged in [`brapi-metadata
 | `multipleFor` | map<type,bool> | Per-type bulk override. |
 | `singleAlsoFor` | map<type,bool> | When `multipleFor` is true, *also* generate the singular `PUT /{entity}/{id}` form for these types. |
 | `useAdditionalProperties` | map<type,bool> | Model the request body as an open `additionalProperties` map (used when ids are keys rather than fields). |
+| `propertyFromSchemaFor` | map<type,map<property,bool>> | Same as `post.propertyFromSchemaFor` — exclude selected properties (dot-notation supported) from the PUT request body schema. |
+| `embeddedResponsePropertiesFor` | map<type,map<property,bool>> | **Response-only** properties to embed on the PUT response without changing the PUT request body or shared request schemas. Parallel to `getWithId.embeddedResponsePropertiesFor`. |
 | `addNotFoundResponseForSingleFor` | map<type,bool> | 404 on singular form. |
-| `addNotFoundResponseForMultipleFor` | map<type,bool> | 404 on bulk form. |
+| `addNotFoundResponseForMultipleFor` | map<type,bool> | 404 on bulk form (falls back to the singular setting when unset). |
 
 #### `delete` — `DELETE /{entity}/{id}` (and bulk `POST /delete{entity}`)
 
@@ -199,6 +219,11 @@ properties:
         VariantSet:
             calls:    sub-query     # one of: id | embedded | sub-query | none
             variants: sub-query
+    # Inline selected primary models without requiring their DbId on the parent:
+    embeddedPrimaryIdOptionalFor:
+        ObservationVariable:
+            method: true
+            trait: true
 ```
 
 | Field | Description |
@@ -210,7 +235,8 @@ properties:
 | `*.linkPropertyFor` | Per-type/per-property override for whether a specific link sub-field is generated. |
 | `*.nullablePropertyFor` | Per-type/per-property override for the field's nullability. |
 | `*.requiredPropertyFor` | Per-type/per-property override for required status. |
-| `linkTypeFor` | The most important map — chooses how each relationship is rendered: <ul><li>`id` — embed just the linked id(s)</li><li>`embedded` — inline the full target object</li><li>`sub-query` — generate a dedicated sub-resource path</li><li>`none` — omit the relationship from this side</li></ul> |
+| `linkTypeFor` | The most important map — chooses how each relationship is rendered: <ul><li>`id` — embed just the linked id(s) / name fields (e.g. `observationVariableDbId`, `observationVariableName`)</li><li>`embedded` — inline the full target object</li><li>`sub-query` — generate a dedicated sub-resource path</li><li>`none` — omit the relationship from this side</li></ul> Default for many-to-one / one-to-one to a **primary model** is `id`; for non-primary targets it is `embedded`. Nullable unions of a single primary-model `$ref` plus `null` still resolve to the `id` projection (nullable `*DbId` / `*Name` fields), not an embedded object. |
+| `embeddedPrimaryIdOptionalFor` | map<type,map<property,bool>> | When a relationship is rendered as **embedded** and the target is a primary model, set the property to `true` to inline the target **without** requiring its identifier field on the parent schema. The standalone primary-model component is unchanged. Useful for compact shapes such as Attribute/ObservationVariable embedding Method/Trait without a mandatory nested DbId. |
 
 ### `controlledVocabulary`
 
@@ -221,6 +247,18 @@ Endpoints for properties listed in a type's `brapi-metadata.controlledVocabulary
 | `generate` | Master switch. |
 | `summaryFormat` / `descriptionFormat` | Templates supporting `${property}` and `${type}` placeholders. |
 | `pagedDefault` | Whether the endpoint is paged by default. |
+
+### OpenAPI behaviour notes (recent)
+
+* **Spec version**: output is always OpenAPI **3.1**, regardless of BrAPI content version.
+* **Nullable primary-model links**: a JSON Schema property that is a nullable union of exactly one primary-model `$ref` and `null`, with relationship `many-to-one` / `one-to-one`, generates flat link fields (`*DbId`, optionally `*Name` / `*PUI`) marked nullable — not an embedded `allOf` `$ref` object. Non-primary embeds, multi-member `oneOf`/`anyOf`, arrays, and response wrappers are unchanged.
+* **List GET query parameters**: filter parameter schemas strip `nullable` / `type: null`. Filters stay optional by omission, matching hand-authored BrAPI style.
+* **Deprecated properties**: source `deprecated: true` is propagated onto generated OpenAPI properties, including projected link fields.
+* **Nullable `$ref` encoding**: generators wrap nullable references as `allOf: [{$ref}]` + `nullable: true` (OpenAPI 3.0-safe sibling style). The [comparator](CompareOptions) normalises equivalent `anyOf`+`null` encodings so they do not appear as type changes.
+* **Table responses**: `GET /{entity}/table` response `result` references the configured `*Table` schema, not the primary entity schema.
+* **Token pagination**: when a list endpoint uses `pagedToken` / nested `subPathPagedToken` (or a response class declares `brapi-metadata.tokenPagination: true`), the response metadata component is `metadataTokenPagination` rather than `metadata`.
+* **Response-only embeds**: `getWithId.embeddedResponsePropertiesFor` and `put.embeddedResponsePropertiesFor` add nested properties only on those operation responses; shared request schemas and the canonical primary-model component stay unchanged.
+* **Request property exclusion**: `post.propertyFromSchemaFor` / `put.propertyFromSchemaFor` can drop selected properties (dot-notation for nested paths) from generated NewRequest/update bodies only.
 
 ---
 
@@ -300,6 +338,8 @@ generate: true
 overwrite: false
 generateParameterClasses: false
 generateRequestClasses: false
+generateInterfaceClasses: false
+generateResponseClasses: false
 generateProperties: true
 descriptionFormat: TODO Description for %s
 addGeneratorComments: true
@@ -308,10 +348,12 @@ generateDuplicateProperties: true
 
 | Key | Type | Description |
 | --- | --- | --- |
-| `generate` | bool | Master switch. |
+| `generate` | bool | Master switch. By default only **primary models** are documented. |
 | `overwrite` | bool | Overwrite existing files (also exposed as `-r` on the CLI). |
-| `generateParameterClasses` | bool | Emit pages for `*Parameter` helper schemas. |
-| `generateRequestClasses` | bool | Emit pages for `*Request` schemas. |
+| `generateParameterClasses` | bool | Emit pages for `*Parameter` helper schemas (`brapi-metadata.parameters`). Off by default. |
+| `generateRequestClasses` | bool | Emit pages for `*Request` schemas (`brapi-metadata.request`). Off by default. |
+| `generateInterfaceClasses` | bool | Emit pages for interface types (`brapi-metadata.interface`). Off by default. |
+| `generateResponseClasses` | bool | Emit pages for response wrappers (`brapi-metadata.response`). Off by default. |
 | `generateProperties` | bool | Emit per-property sub-sections. |
 | `descriptionFormat` | format | Fallback description. |
 | `addGeneratorComments` | bool | Add HTML comments tagging the output as generated. |

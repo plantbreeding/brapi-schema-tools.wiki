@@ -67,8 +67,8 @@ The available output formats and their typical use:
 
 | `-l` value | Notes |
 | --- | --- |
-| `OPEN_API` | OpenAPI 3 YAML. Single file by default, or split per module with `-y`. |
-| `OPEN_API_JSON` | OpenAPI 3 JSON. Same options as `OPEN_API`. |
+| `OPEN_API` | OpenAPI **3.1** YAML. Single file by default, or split per module with `-y`. Supports supplemental specs, actions, table/search-table, bulk delete, and token pagination. |
+| `OPEN_API_JSON` | OpenAPI **3.1** JSON. Same options as `OPEN_API`. |
 | `GRAPHQL` | GraphQL IDL (`.graphqls`). Always single-file. |
 | `GRAPHQL_INTROSPECTION` | GraphQL introspection result as JSON. |
 | `OWL` | OWL ontology in Turtle. |
@@ -82,7 +82,7 @@ The available output formats and their typical use:
 
 ## compare
 
-Compares two OpenAPI specifications (file vs. file or directory vs. directory) and produces a change report.
+Compares two OpenAPI specifications (file vs. file or directory vs. directory) and produces a change report. Equivalent nullable `$ref` / `allOf` / `anyOf` encodings and local component inheritance can be normalised before diffing — see [CompareOptions](CompareOptions).
 
 ```
 brapi compare <firstPath> <secondPath>

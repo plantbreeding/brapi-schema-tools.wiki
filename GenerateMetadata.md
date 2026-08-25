@@ -8,7 +8,7 @@ Each output language reads its own metadata file. The file format is YAML or JSO
 >
 > * **Options** ([GenerateOptions](GenerateOptions)) control *how* generation works (endpoint shapes, naming conventions, paging).
 > * **Metadata** (this page) supplies *content* (titles, versions, namespaces, paths).
-> * **[brapi-metadata](BrAPIMetadata)** is the block embedded *inside each JSON Schema* that flags primary models, requests, parameters, action properties, etc.
+> * **[brapi-metadata](BrAPIMetadata)** is the block embedded *inside each JSON Schema* that flags primary models, requests, parameters, action properties, token pagination, etc.
 
 ## OpenAPI
 
